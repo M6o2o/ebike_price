@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- قسم الهيرو -->
+<section class="relative py-20 overflow-hidden">
+    <div class="absolute inset-0 bg-black opacity-50"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold text-white mb-6 typewriter" data-aos="fade-down">
+            🚴‍♂️ منصة تنبؤ أسعار الدراجات الكهربائية
+        </h1>
+        <p class="text-xl text-purple-200 mb-8" data-aos="fade-down" data-aos-delay="200">
+            اكتشف السعر المناسب لدراجتك الكهربائية باستخدام ذكاء اصطناعي متقدم
+        </p>
+        <div class="flex justify-center space-x-4" data-aos="fade-up" data-aos-delay="400">
+            <a href="#predictor" class="bg-white text-purple-700 px-8 py-3 rounded-full font-bold hover:bg-purple-100 transition-all duration-300 transform hover:scale-105">
+                ابدأ التنبؤ الآن
+            </a>
+            <a href="#features" class="border-2 border-white text-white px-8 py-3 rounded-full font-bold hover:bg-white hover:text-purple-700 transition-all duration-300">
+                اكتشف الميزات
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- إحصائيات سريعة -->
+<section class="py-12 bg-white bg-opacity-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="stats-card card-glass p-6 text-center text-white" data-aos="fade-up">
+                <div class="feature-icon">
+                    <i class="fas fa-brain text-2xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">ذكاء اصطناعي</h3>
+                <p class="text-purple-200">نموذج متقدم للتنبؤ</p>
+            </div>
+            <div class="stats-card card-glass p-6 text-center text-white" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt text-2xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">نتائج فورية</h3>
+                <p class="text-purple-200">تنبؤات خلال ثوان</p>
+            </div>
+            <div class="stats-card card-glass p-6 text-center text-white" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line text-2xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">تحليلات متقدمة</h3>
+                <p class="text-purple-200">مقارنات وإحصائيات</p>
+            </div>
+            <div class="stats-card card-glass p-6 text-center text-white" data-aos="fade-up" data-aos-delay="300">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt text-2xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2"> responsive</h3>
+                <p class="text-purple-200">يعمل على جميع الأجهزة</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- أداة التنبؤ -->
+<section id="predictor" class="py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="card-glass p-8" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-white text-center mb-8">⚡ تنبؤ بسعر الدراجة الكهربائية</h2>
+            
+            <form action="{{ url_for('predict') }}" method="post" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- العمود الأول -->
+                <div>
+                    <!-- اختيار الماركة -->
+                    <div class="mb-6">
+                        <label class="block text-white mb-2 font-medium">🏷️ اختر الماركة</label>
+                        <select name="brand" id="brand" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-20 text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all" required>
+                            <option value="">-- اختر الماركة --</option>
+                            {% for brand in brands %}
+                            <option value="{{ brand }}">{{ brand }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- اختيار الموديل -->
+                    <div class="mb-6">
+                        <label class="block text-white mb-2 font-medium">🚲 اختر الموديل</label>
+                        <select name="model" id="model" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-10 border border-white border-opacity-20 text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all" disabled required>
+                            <option value="">-- اختر الماركة أولاً --</option>
+                        </select>
+                    </div>
+                    
+                    <!-- مدى البطارية -->
+                    <div class="mb-6">
+                        <label class="block text-white mb-2 font-medium">
+                            🔋 مدى البطارية: <span id="batteryValue" class="text-purple-300">50</span> km
+                        </label>
+                        <input type="range" name="battery_range" min="20" max="150" value="50" 
+                               class="w-full slider-thumb" 
+                               oninput="document.getElementById('batteryValue').textContent = this.value">
+                    </div>
+                    
+                    <!-- قوة المحرك -->
+                    <div class="mb-6">
+                        <label class="block text-white mb-2 font-medium">
+                            ⚡ قوة المحرك: <span id="motorValue" class="text-purple-300">350</span> W
+                        </label>
+                        <input type="range" name="motor_power" min="250" max="2000" step="50" value="350" 
+                               class="w-full slider-thumb" 
+                               oninput="document.getElementById('motorValue').textContent = this.value">
+                    </div>
+                </div>
+                
+                <!-- العمود الثاني -->
+                <div>
+                    <!-- الوزن -->
+                    <div class="mb-6">
+                        <label class="block text-white mb-2 font-medium">
+                            ⚖️ الوزن: <span id="weightValue" class="text-purple-300">20</span> kg
+                        </label>
+                        <input type="range" name="weight" min="15" max="35" value="20" 
+                               class="w-full slider-thumb" 
+                               oninput="document.getElementById('weightValue').textContent = this.value">
+                    </div>
+                    
+                    <!-- السرعة القصوى -->
+                    <div class="mb-6">
+                        <label class="block text-white mb-2 font-medium">
+                            🚀 السرعة القصوى: <span id="speedValue" class="text-purple-300">25</span> km/h
+                        </label>
+                        <input type="range" name="top_speed" min="20" max="45" value="25" 
+                               class="w-full slider-thumb" 
+                               oninput="document.getElementById('speedValue').textContent = this.value">
+                    </div>
+                    
+                    <!-- فترة الضمان -->
+                    <div class="mb-6">
+                        <label class="block text-white mb-2 font-medium">
+                            🛡️ فترة الضمان: <span id="warrantyValue" class="text-purple-300">2</span> سنوات
+                        </label>
+                        <input type="range" name="warranty" min="1" max="5" value="2" 
+                               class="w-full slider-thumb" 
+                               oninput="document.getElementById('warrantyValue').textContent = this.value">
+                    </div>
+                    
+                    <!-- الميزات الإضافية -->
+                    <div class="mb-6">
+                        <label class="block text-white mb-2 font-medium">📱 الميزات الإضافية</label>
+                        <div class="flex space-x-4">
+                            <label class="flex items-center text-white">
+                                <input type="checkbox" name="has_gps" class="rounded bg-white bg-opacity-10 border-purple-500 text-purple-500 focus:ring-purple-500" checked>
+                                <span class="mr-2">📡 GPS</span>
+                            </label>
+                            <label class="flex items-center text-white">
+                                <input type="checkbox" name="has_app" class="rounded bg-white bg-opacity-10 border-purple-500 text-purple-500 focus:ring-purple-500" checked>
+                                <span class="mr-2">تطبيق</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- زر التنبؤ -->
+                <div class="md:col-span-2 text-center">
+                    <button type="submit" class="btn-primary px-8 py-4 rounded-full text-white font-bold text-lg pulse">
+                        🚀 احسب السعر الآن
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- قسم الميزات -->
+<section id="features" class="py-16 bg-white bg-opacity-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl font-bold text-white text-center mb-12" data-aos="fade-down">✨ ميزات منصتنا</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="card-glass p-6 text-center text-white" data-aos="fade-up">
+                <div class="feature-icon">
+                    <i class="fas fa-robot text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">ذكاء اصطناعي متقدم</h3>
+                <p class="text-purple-200">نستخدم خوارزميات تعلم الآلة للتنبؤ الدقيق بأسعار الدراجات بناءً على مواصفاتها</p>
+            </div>
+            
+            <div class="card-glass p-6 text-center text-white" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">نتائج فورية</h3>
+                <p class="text-purple-200">احصل على تنبؤات الأسعار في ثوانٍ معدودة دون انتظار</p>
+            </div>
+            
+            <div class="card-glass p-6 text-center text-white" data-aos="fade-up" data-aos-delay="400">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-pie text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">تحليلات شاملة</h3>
+                <p class="text-purple-200">مقارنات مع أسعار السوق وإحصائيات مفصلة عن كل موديل</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- قسم حول التطبيق -->
+<section id="about" class="py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="card-glass p-8 text-white" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-center mb-6">ℹ️ حول التطبيق</h2>
+            <p class="text-lg text-purple-200 text-center mb-6">
+                منصة تنبؤ أسعار الدراجات الكهربائية هي أداة مبتكرة تستخدم الذكاء الاصطناعي لتقدير أسعار الدراجات بناءً على مواصفاتها الفنية. تم تطوير النظام باستخدام أحدث تقنيات تعلم الآلة لتقديم نتائج دقيقة وموثوقة.
+            </p>
+            
+            <div class="grid grid-cols-2 gap-6 mt-8">
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-white mb-2">10+</div>
+                    <div class="text-purple-300">ماركات مختلفة</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-white mb-2">30+</div>
+                    <div class="text-purple-300">موديلات متاحة</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const brandSelect = document.getElementById('brand');
+    const modelSelect = document.getElementById('model');
+
+    // Function to update select text color based on value
+    function updateSelectColor(selectElement) {
+        if (selectElement.value) {
+            selectElement.classList.remove('text-white');
+            selectElement.classList.add('text-black');
+        } else {
+            selectElement.classList.remove('text-black');
+            selectElement.classList.add('text-white');
+        }
+    }
+
+    // Add event listeners for focus, blur, and change
+    [brandSelect, modelSelect].forEach(select => {
+        select.addEventListener('focus', () => {
+            select.classList.remove('text-white');
+            select.classList.add('text-black');
+        });
+        select.addEventListener('blur', () => {
+            updateSelectColor(select);
+        });
+        select.addEventListener('change', () => {
+            updateSelectColor(select);
+        });
+    });
+    
+    brandSelect.addEventListener('change', function() {
+        const brand = this.value;
+        
+        // Reset model dropdown
+        modelSelect.innerHTML = '<option value="">-- اختر الماركة أولاً --</option>';
+        modelSelect.disabled = true;
+        updateSelectColor(modelSelect); // Update its color
+
+        if (brand) {
+            fetch(`/get_models/${encodeURIComponent(brand)}`)
+                .then(response => response.json())
+                .then(models => {
+                    modelSelect.innerHTML = ''; // Clear previous options
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '';
+                    defaultOption.textContent = '-- اختر الموديل --';
+                    modelSelect.appendChild(defaultOption);
+                    
+                    models.forEach(model => {
+                        const option = document.createElement('option');
+                        option.value = model;
+                        option.textContent = model;
+                        modelSelect.appendChild(option);
+                    });
+                    
+                    modelSelect.disabled = false;
+                    updateSelectColor(modelSelect); // Update color again after populating
+                })
+                .catch(error => {
+                    console.error('Error loading models:', error);
+                    modelSelect.innerHTML = '<option value="">خطأ في التحميل</option>';
+                });
+        }
+    });
+    
+    // تأثيرات عند التمرير
+    const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.1
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('aos-animate');
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('[data-aos]').forEach(el => {
+        observer.observe(el);
+    });
+});
+</script>
+{% endblock %}

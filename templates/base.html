@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚴‍♂️ منصة تنبؤ أسعار الدراجات الكهربائية</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .slider-thumb::-webkit-slider-thumb {
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .slider-thumb::-webkit-slider-thumb:hover {
+            background: #764ba2;
+            transform: scale(1.2);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto 15px;
+        }
+        
+        .stats-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .floating-label {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .floating-input {
+            border: 0;
+            border-bottom: 2px solid #cbd5e0;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .floating-input:focus {
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .floating-label {
+            position: absolute;
+            top: 0;
+            right: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        
+        .floating-input:focus ~ .floating-label,
+        .floating-input:not(:placeholder-shown) ~ .floating-label {
+            top: -20px;
+            right: 0;
+            font-size: 12px;
+            color: #667eea;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid #667eea;
+            white-space: nowrap;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #667eea }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col" x-data="{ mobileMenuOpen: false }">
+    <!-- شريط التنقل -->
+    <nav class="bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg border-b border-white border-opacity-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{{ url_for('index') }}" class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-bicycle text-2xl text-white mr-2"></i>
+                        <span class="text-white font-bold text-xl">E-Bike Predictor</span>
+                    </a>
+                </div>
+                
+                <!-- قائمة التنقل للأجهزة الكبيرة -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="{{ url_for('index') }}" class="text-white hover:text-purple-200 transition-colors">
+                        <i class="fas fa-home mr-1"></i> الرئيسية
+                    </a>
+                    <a href="#features" class="text-white hover:text-purple-200 transition-colors">
+                        <i class="fas fa-star mr-1"></i> الميزات
+                    </a>
+                    <a href="#about" class="text-white hover:text-purple-200 transition-colors">
+                        <i class="fas fa-info-circle mr-1"></i> حول التطبيق
+                    </a>
+                </div>
+                
+                <!-- زر القائمة للأجهزة الصغيرة -->
+                <div class="md:hidden flex items-center">
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="text-white focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- القائمة المتنقلة للأجهزة الصغيرة -->
+        <div x-show="mobileMenuOpen" class="md:hidden bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="{{ url_for('index') }}" class="block px-3 py-2 text-white hover:bg-white hover:bg-opacity-10 rounded-md">
+                    <i class="fas fa-home mr-2"></i> الرئيسية
+                </a>
+                <a href="#features" class="block px-3 py-2 text-white hover:bg-white hover:bg-opacity-10 rounded-md">
+                    <i class="fas fa-star mr-2"></i> الميزات
+                </a>
+                <a href="#about" class="block px-3 py-2 text-white hover:bg-white hover:bg-opacity-10 rounded-md">
+                    <i class="fas fa-info-circle mr-2"></i> حول التطبيق
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- التذييل -->
+    <footer class="bg-gray-900 bg-opacity-80 text-white py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h3 class="text-xl font-bold">🚴‍♂️ منصة تنبؤ أسعار الدراجات الكهربائية</h3>
+                    <p class="text-gray-400">تنبؤات ذكية لأسعار الدراجات باستخدام الذكاء الاصطناعي</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="mt-8 text-center text-gray-400">
+                <p>© 2025 جميع الحقوق محفوظة لدى فريق E-Bike Predictor. </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // تهيئة AOS للحركات
+        document.addEventListener('DOMContentLoaded', function() {
+            AOS.init({
+                duration: 1000,
+                once: true,
+                easing: 'ease-in-out',
+            });
+            
+            // تأثيرات للعناصر التفاعلية
+            const sliders = document.querySelectorAll('input[type="range"]');
+            sliders.forEach(slider => {
+                slider.addEventListener('input', function() {
+                    const valueDisplay = this.nextElementSibling;
+                    if (valueDisplay && valueDisplay.classList.contains('slider-value')) {
+                        valueDisplay.textContent = this.value;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
